@@ -1,10 +1,12 @@
-# Claude Code — Leaked Source (2026-03-31)
+# Claude Code
+
+A locally runnable version of Anthropic's Claude Code CLI.
 
 > **On March 31, 2026, the full source code of Anthropic's Claude Code CLI was leaked** via a `.map` file exposed in their npm registry.
 
 ---
 
-## How It Leaked
+## How was it leaked?
 
 [Chaofan Shou (@Fried_rice)](https://x.com/Fried_rice) discovered the leak and posted it publicly:
 
@@ -26,15 +28,20 @@ The source map file in the published npm package contained a reference to the fu
 ### Steps
 
 ```bash
-# 1. Clone this repo and switch to the runnable branch
-git clone <this-repo>
-cd claude-code
-git checkout local-runnable
+# 1. Install Bun
+curl -fsSL https://bun.sh/install | bash
 
-# 2. Install dependencies
+# 2. Add Bun to your PATH
+export PATH="$HOME/.bun/bin:$PATH"
+
+# 3. Clone this repository
+git clone github.com/anxkhn/claude-code
+cd claude-code
+
+# 4. Install dependencies
 bun install
 
-# 3. Run
+# 5. Run
 ./run.sh
 ```
 
@@ -43,8 +50,6 @@ Or use the npm script:
 ```bash
 bun start
 ```
-
-> **Note:** The `vendor-stubs/` directory contains stub implementations for Anthropic's private native modules (`@ant/computer-use-*`, `audio-capture-napi`, etc.) that are not publicly distributed. Without these stubs the dependency installation would fail.
 
 ---
 
@@ -114,75 +119,75 @@ src/
 
 Every tool Claude Code can invoke is implemented as a self-contained module. Each tool defines its input schema, permission model, and execution logic.
 
-| Tool | Description |
-|---|---|
-| `BashTool` | Shell command execution |
-| `FileReadTool` | File reading (images, PDFs, notebooks) |
-| `FileWriteTool` | File creation / overwrite |
-| `FileEditTool` | Partial file modification (string replacement) |
-| `GlobTool` | File pattern matching search |
-| `GrepTool` | ripgrep-based content search |
-| `WebFetchTool` | Fetch URL content |
-| `WebSearchTool` | Web search |
-| `AgentTool` | Sub-agent spawning |
-| `SkillTool` | Skill execution |
-| `MCPTool` | MCP server tool invocation |
-| `LSPTool` | Language Server Protocol integration |
-| `NotebookEditTool` | Jupyter notebook editing |
-| `TaskCreateTool` / `TaskUpdateTool` | Task creation and management |
-| `SendMessageTool` | Inter-agent messaging |
-| `TeamCreateTool` / `TeamDeleteTool` | Team agent management |
-| `EnterPlanModeTool` / `ExitPlanModeTool` | Plan mode toggle |
-| `EnterWorktreeTool` / `ExitWorktreeTool` | Git worktree isolation |
-| `ToolSearchTool` | Deferred tool discovery |
-| `CronCreateTool` | Scheduled trigger creation |
-| `RemoteTriggerTool` | Remote trigger |
-| `SleepTool` | Proactive mode wait |
-| `SyntheticOutputTool` | Structured output generation |
+| Tool                                     | Description                                    |
+| ---------------------------------------- | ---------------------------------------------- |
+| `BashTool`                               | Shell command execution                        |
+| `FileReadTool`                           | File reading (images, PDFs, notebooks)         |
+| `FileWriteTool`                          | File creation / overwrite                      |
+| `FileEditTool`                           | Partial file modification (string replacement) |
+| `GlobTool`                               | File pattern matching search                   |
+| `GrepTool`                               | ripgrep-based content search                   |
+| `WebFetchTool`                           | Fetch URL content                              |
+| `WebSearchTool`                          | Web search                                     |
+| `AgentTool`                              | Sub-agent spawning                             |
+| `SkillTool`                              | Skill execution                                |
+| `MCPTool`                                | MCP server tool invocation                     |
+| `LSPTool`                                | Language Server Protocol integration           |
+| `NotebookEditTool`                       | Jupyter notebook editing                       |
+| `TaskCreateTool` / `TaskUpdateTool`      | Task creation and management                   |
+| `SendMessageTool`                        | Inter-agent messaging                          |
+| `TeamCreateTool` / `TeamDeleteTool`      | Team agent management                          |
+| `EnterPlanModeTool` / `ExitPlanModeTool` | Plan mode toggle                               |
+| `EnterWorktreeTool` / `ExitWorktreeTool` | Git worktree isolation                         |
+| `ToolSearchTool`                         | Deferred tool discovery                        |
+| `CronCreateTool`                         | Scheduled trigger creation                     |
+| `RemoteTriggerTool`                      | Remote trigger                                 |
+| `SleepTool`                              | Proactive mode wait                            |
+| `SyntheticOutputTool`                    | Structured output generation                   |
 
 ### 2. Command System (`src/commands/`)
 
 User-facing slash commands invoked with `/` prefix.
 
-| Command | Description |
-|---|---|
-| `/commit` | Create a git commit |
-| `/review` | Code review |
-| `/compact` | Context compression |
-| `/mcp` | MCP server management |
-| `/config` | Settings management |
-| `/doctor` | Environment diagnostics |
-| `/login` / `/logout` | Authentication |
-| `/memory` | Persistent memory management |
-| `/skills` | Skill management |
-| `/tasks` | Task management |
-| `/vim` | Vim mode toggle |
-| `/diff` | View changes |
-| `/cost` | Check usage cost |
-| `/theme` | Change theme |
-| `/context` | Context visualization |
-| `/pr_comments` | View PR comments |
-| `/resume` | Restore previous session |
-| `/share` | Share session |
-| `/desktop` | Desktop app handoff |
-| `/mobile` | Mobile app handoff |
+| Command              | Description                  |
+| -------------------- | ---------------------------- |
+| `/commit`            | Create a git commit          |
+| `/review`            | Code review                  |
+| `/compact`           | Context compression          |
+| `/mcp`               | MCP server management        |
+| `/config`            | Settings management          |
+| `/doctor`            | Environment diagnostics      |
+| `/login` / `/logout` | Authentication               |
+| `/memory`            | Persistent memory management |
+| `/skills`            | Skill management             |
+| `/tasks`             | Task management              |
+| `/vim`               | Vim mode toggle              |
+| `/diff`              | View changes                 |
+| `/cost`              | Check usage cost             |
+| `/theme`             | Change theme                 |
+| `/context`           | Context visualization        |
+| `/pr_comments`       | View PR comments             |
+| `/resume`            | Restore previous session     |
+| `/share`             | Share session                |
+| `/desktop`           | Desktop app handoff          |
+| `/mobile`            | Mobile app handoff           |
 
 ### 3. Service Layer (`src/services/`)
 
-| Service | Description |
-|---|---|
-| `api/` | Anthropic API client, file API, bootstrap |
-| `mcp/` | Model Context Protocol server connection and management |
-| `oauth/` | OAuth 2.0 authentication flow |
-| `lsp/` | Language Server Protocol manager |
-| `analytics/` | GrowthBook-based feature flags and analytics |
-| `plugins/` | Plugin loader |
-| `compact/` | Conversation context compression |
-| `policyLimits/` | Organization policy limits |
-| `remoteManagedSettings/` | Remote managed settings |
-| `extractMemories/` | Automatic memory extraction |
-| `tokenEstimation.ts` | Token count estimation |
-| `teamMemorySync/` | Team memory synchronization |
+| Service                  | Description                                             |
+| ------------------------ | ------------------------------------------------------- |
+| `api/`                   | Anthropic API client, file API, bootstrap               |
+| `mcp/`                   | Model Context Protocol server connection and management |
+| `oauth/`                 | OAuth 2.0 authentication flow                           |
+| `lsp/`                   | Language Server Protocol manager                        |
+| `analytics/`             | GrowthBook-based feature flags and analytics            |
+| `plugins/`               | Plugin loader                                           |
+| `compact/`               | Conversation context compression                        |
+| `policyLimits/`          | Organization policy limits                              |
+| `remoteManagedSettings/` | Remote managed settings                                 |
+| `extractMemories/`       | Automatic memory extraction                             |
+| `tokenEstimation.ts`     | Token count estimation                                  |
+| `teamMemorySync/`        | Team memory synchronization                             |
 
 ### 4. Bridge System (`src/bridge/`)
 
@@ -204,12 +209,12 @@ Checks permissions on every tool invocation. Either prompts the user for approva
 Dead code elimination via Bun's `bun:bundle` feature flags:
 
 ```typescript
-import { feature } from 'bun:bundle'
+import { feature } from "bun:bundle";
 
 // Inactive code is completely stripped at build time
-const voiceCommand = feature('VOICE_MODE')
-  ? require('./commands/voice/index.js').default
-  : null
+const voiceCommand = feature("VOICE_MODE")
+  ? require("./commands/voice/index.js").default
+  : null;
 ```
 
 Notable flags: `PROACTIVE`, `KAIROS`, `BRIDGE_MODE`, `DAEMON`, `VOICE_MODE`, `AGENT_TRIGGERS`, `MONITOR_TOOL`
@@ -238,19 +243,19 @@ Commander.js-based CLI parser + React/Ink renderer initialization. At startup, p
 
 ## Tech Stack
 
-| Category | Technology |
-|---|---|
-| Runtime | [Bun](https://bun.sh) |
-| Language | TypeScript (strict) |
-| Terminal UI | [React](https://react.dev) + [Ink](https://github.com/vadimdemedes/ink) |
-| CLI Parsing | [Commander.js](https://github.com/tj/commander.js) (extra-typings) |
-| Schema Validation | [Zod v4](https://zod.dev) |
-| Code Search | [ripgrep](https://github.com/BurntSushi/ripgrep) (via GrepTool) |
-| Protocols | [MCP SDK](https://modelcontextprotocol.io), LSP |
-| API | [Anthropic SDK](https://docs.anthropic.com) |
-| Telemetry | OpenTelemetry + gRPC |
-| Feature Flags | GrowthBook |
-| Auth | OAuth 2.0, JWT, macOS Keychain |
+| Category          | Technology                                                              |
+| ----------------- | ----------------------------------------------------------------------- |
+| Runtime           | [Bun](https://bun.sh)                                                   |
+| Language          | TypeScript (strict)                                                     |
+| Terminal UI       | [React](https://react.dev) + [Ink](https://github.com/vadimdemedes/ink) |
+| CLI Parsing       | [Commander.js](https://github.com/tj/commander.js) (extra-typings)      |
+| Schema Validation | [Zod v4](https://zod.dev)                                               |
+| Code Search       | [ripgrep](https://github.com/BurntSushi/ripgrep) (via GrepTool)         |
+| Protocols         | [MCP SDK](https://modelcontextprotocol.io), LSP                         |
+| API               | [Anthropic SDK](https://docs.anthropic.com)                             |
+| Telemetry         | OpenTelemetry + gRPC                                                    |
+| Feature Flags     | GrowthBook                                                              |
+| Auth              | OAuth 2.0, JWT, macOS Keychain                                          |
 
 ---
 
@@ -262,8 +267,8 @@ Startup time is optimized by prefetching MDM settings, keychain reads, and API p
 
 ```typescript
 // main.tsx — fired as side-effects before other imports
-startMdmRawRead()
-startKeychainPrefetch()
+startMdmRawRead();
+startKeychainPrefetch();
 ```
 
 ### Lazy Loading
@@ -286,4 +291,4 @@ Built-in and third-party plugins are loaded through the `plugins/` subsystem.
 
 ## Disclaimer
 
-This repository archives source code that was leaked from Anthropic's npm registry on **2026-03-31**. All original source code is the property of [Anthropic](https://www.anthropic.com).
+This repository archives source code that was leaked from Anthropic's npm registry on **2026-03-31**. All original source code is the property of [Anthropic](https://www.anthropic.com). This repository is not affiliated with Anthropic in any way. Use this for educational purposes only.
